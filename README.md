@@ -1,98 +1,253 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS Auth API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A production-ready **NestJS** authentication and task management API built with **TypeScript**, featuring JWT-based authentication, role-based access control (RBAC), email verification, password reset, and a comprehensive task management system. Powered by **Drizzle ORM** and **PostgreSQL (Neon)**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Authentication & Authorization**
+  - JWT Access & Refresh Token strategy (refresh tokens stored in httpOnly cookies)
+  - Email verification on registration
+  - Secure password reset flow (forgot password)
+  - Role-based access control (`user` / `admin`)
+  - Global guards with public route exceptions
 
-## Project setup
+- **Security**
+  - Helmet.js for security headers & CSP
+  - CORS enabled
+  - Request throttling / rate limiting (`@nestjs/throttler`)
+  - Response compression
+  - Cookie parsing
+  - Class-based DTO validation & transformation
 
-```bash
-$ npm install
+- **Database**
+  - PostgreSQL via **Neon** serverless
+  - **Drizzle ORM** with type-safe queries and migrations
+  - Migrations managed via `drizzle-kit`
+
+- **Task Management**
+  - Full CRUD for user tasks
+  - Task statuses: `todo`, `in_progress`, `done`
+  - Admin endpoints to view/delete all users and tasks
+
+- **Developer Experience**
+  - Swagger / OpenAPI documentation at `/api/docs`
+  - Global exception filter with standardized error responses
+  - Decorator-based current user injection
+  - Modular monolith architecture
+
+---
+
+## Tech Stack
+
+| Category | Technology |
+|----------|------------|
+| Framework | [NestJS](https://nestjs.com/) |
+| Language | TypeScript |
+| Database | PostgreSQL (Neon) |
+| ORM | [Drizzle ORM](https://orm.drizzle.team/) |
+| Auth | JWT, bcryptjs, cookie-parser |
+| Email | [Resend](https://resend.com/) |
+| Validation | class-validator, class-transformer |
+| Documentation | @nestjs/swagger + swagger-ui-express |
+| Security | Helmet, Throttler, Compression |
+| Testing | Jest |
+
+---
+
+## Project Structure
+
+```
+.
+├── src/
+│   ├── auth/                  # Authentication module
+│   │   ├── dto/               # Register, Login, Forgot/Reset Password DTOs
+│   │   ├── auth.controller.ts
+│   │   ├── auth.service.ts
+│   │   ├── auth.module.ts
+│   │   └── email.service.ts
+│   ├── users/                 # Users module
+│   │   ├── user.service.ts
+│   │   └── users.module.ts
+│   ├── tasks/                 # Tasks module
+│   │   ├── dto/               # Create, Update Task DTOs
+│   │   ├── tasks.controller.ts
+│   │   ├── tasks.service.ts
+│   │   └── tasks.module.ts
+│   ├── admin/                 # Admin-only endpoints
+│   │   └── admin.controller.ts
+│   ├── db/                    # Database configuration & schema
+│   │   ├── index.ts
+│   │   └── schema.ts
+│   ├── common/                # Shared decorators, guards, filters
+│   │   ├── decorators/
+│   │   ├── filters/
+│   │   └── guards/
+│   ├── app.module.ts
+│   └── main.ts
+├── drizzle/                   # Generated migrations
+├── test/                      # E2E tests
+├── .env
+├── drizzle.config.ts
+└── package.json
 ```
 
-## Compile and run the project
+---
+
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v20+ recommended)
+- [Yarn](https://yarnpkg.com/) (v1.22+)
+- PostgreSQL database (or a [Neon](https://neon.tech/) project)
+
+### Installation
 
 ```bash
-# development
-$ npm run start
+# 1. Clone the repository
+git clone <repo-url>
+cd nestjs-auth
 
-# watch mode
-$ npm run start:dev
+# 2. Install dependencies
+yarn install
 
-# production mode
-$ npm run start:prod
+# 3. Configure environment variables
+cp .env.example .env
+# Edit .env with your database URL, JWT secrets, and Resend API key.
 ```
 
-## Run tests
+### Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+# Server
+PORT=3000
+NODE_ENV=development
+
+# Database (Neon / PostgreSQL)
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+
+# JWT Secrets
+JWT_ACCESS_SECRET=your_access_secret
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_SECRET=your_refresh_secret
+JWT_REFRESH_EXPIRES_IN=7d
+
+# Email (Resend)
+RESEND_API_KEY=re_xxxxxxxx
+EMAIL_FROM=onboarding@resend.dev
+```
+
+### Database Setup
 
 ```bash
-# unit tests
-$ npm run test
+# Generate migrations from schema changes
+yarn db:generate
 
-# e2e tests
-$ npm run test:e2e
+# Apply migrations to the database
+yarn db:migrate
 
-# test coverage
-$ npm run test:cov
+# Or push schema directly (useful in development)
+yarn db:push
+
+# Launch Drizzle Studio to inspect data
+yarn db:studio
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Running the App
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Development (watch mode)
+yarn start:dev
+
+# Production build
+yarn build
+yarn start:prod
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The API will be available at `http://localhost:3000/api`  
+Swagger UI will be available at `http://localhost:3000/api/docs`
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## API Overview
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Authentication (`/api/auth`)
 
-## Support
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/auth/register` | Public | Register a new user |
+| `GET` | `/auth/verify-email?token=` | Public | Verify email address |
+| `POST` | `/auth/login` | Public | Login and receive access token |
+| `POST` | `/auth/refresh` | Public (Cookie) | Refresh access token via httpOnly cookie |
+| `POST` | `/auth/logout` | Bearer | Logout and clear refresh token |
+| `GET` | `/auth/me` | Bearer | Get current authenticated user |
+| `POST` | `/auth/forgot-password` | Public | Request password reset email |
+| `POST` | `/auth/reset-password` | Public | Reset password using token |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Tasks (`/api/tasks`)
 
-## Stay in touch
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/tasks` | Bearer | Get all tasks for current user |
+| `GET` | `/tasks/:id` | Bearer | Get a specific task |
+| `POST` | `/tasks` | Bearer | Create a new task |
+| `PATCH` | `/tasks/:id` | Bearer | Update a task |
+| `DELETE` | `/tasks/:id` | Bearer | Delete a task |
+| `GET` | `/tasks/all` | Bearer (Admin) | Get all tasks in the system |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Admin (`/api/admin`)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/admin/users` | Bearer (Admin) | List all users |
+| `GET` | `/admin/users/:id` | Bearer (Admin) | Get user by ID |
+| `DELETE` | `/admin/users/:id` | Bearer (Admin) | Delete a user |
+| `GET` | `/admin/tasks` | Bearer (Admin) | List all tasks |
+
+---
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `yarn build` | Build the project |
+| `yarn start:dev` | Run in watch mode |
+| `yarn start:prod` | Run the compiled app |
+| `yarn lint` | Lint and fix code |
+| `yarn format` | Format code with Prettier |
+| `yarn test` | Run unit tests |
+| `yarn test:e2e` | Run end-to-end tests |
+| `yarn test:cov` | Run tests with coverage |
+| `yarn db:generate` | Generate Drizzle migrations |
+| `yarn db:migrate` | Run Drizzle migrations |
+| `yarn db:push` | Push schema changes directly |
+| `yarn db:studio` | Open Drizzle Studio |
+
+---
+
+## Security Highlights
+
+- **Helmet**: Enforces secure HTTP headers and Content Security Policy.
+- **Rate Limiting**: Login (`5/min`) and forgot-password (`3/min`) endpoints are throttled.
+- **HttpOnly Cookies**: Refresh tokens are never exposed to client-side JavaScript.
+- **Password Hashing**: All passwords are hashed with **bcrypt** (cost factor 12).
+- **Token Rotation**: Refresh tokens are rotated on every refresh request.
+- **Validation**: Strict DTO validation with `whitelist: true` and `forbidNonWhitelisted: true`.
+
+---
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+[UNLICENSED](LICENSE)
+
+---
+
+## Author
+
+Built with NestJS, Drizzle ORM, and Neon.
+
+Feel free to open issues or contribute!
